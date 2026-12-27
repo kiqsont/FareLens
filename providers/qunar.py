@@ -83,10 +83,10 @@ class QunarProvider(BrowserProbeProvider):
             return ProviderResult(
                 provider=self.name, label=self.label, kind=self.kind,
                 status=NEEDS_CAPTURE,
-                status_detail="签名墙（Bella）挡脚本，需扩展采集；当前%s"
+                status_detail="去哪儿默认自动采集（目标日单点）；本次无有效采集（Bella 签名墙挡脚本），当前%s"
                               % (got["reason"] or "无采集"),
-                warnings=["去哪儿只能靠真 Edge 采（接口要 Bella 签名）。用扩展打开触屏列表页，"
-                          "落盘到 %s 后自动参与比价" % capture.dir_path()],
+                warnings=["去哪儿应默认自动采集：用 Edge 扩展打开触屏 H5 列表页 → 读行（带 seats_left）→ "
+                          "capture_write.py --provider qunar 落盘；本次未采到，其余平台照常"],
                 invocation=inv)
         if got["stale"]:
             return ProviderResult(

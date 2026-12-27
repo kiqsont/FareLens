@@ -29,6 +29,13 @@ from core import config
 SCHEMA = 1
 ALLOWED_PRICE_BASIS = ("bare", "gross")
 
+# 采集策略（SKILL / README / 报告共用同一口径，改这里只改一处）
+POLICY_NOTE = (
+    "采集策略：携程 / 去哪儿默认自动采集（真实 Edge 扩展抓当前列表并落盘，查询前无未过期采集时执行）；"
+    "航司官网默认不采集，可按需触发采集（触发前会先向用户说明）；"
+    "美团仅在配置 MEITUAN_HT_TOKEN 时参与比价，未配置时会说明跳过原因。"
+)
+
 
 def dir_path() -> Path:
     d = config.dir_path("samples_dir") / "extension"

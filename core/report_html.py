@@ -13,7 +13,7 @@ import html
 import os
 from datetime import datetime
 
-from core import browser_policy as bpolicy, config, score, taxes
+from core import browser_policy as bpolicy, capture, config, score, taxes
 from core.fmt import hm, money_str
 
 CABIN = {"economy": "经济舱"}               # 只采经济舱（公务/头等已移除）
@@ -184,8 +184,8 @@ def render(model: dict) -> str:
 
     # 第一块
     s1 = ['<section><h2><span class="no">一</span>目标日各家票价</h2>',
-          '<p class="lead">机票逐航班、火车票逐车次。飞猪/同程/携程/去哪儿已接入，美团入口失效、该列留 —，'
-          '不用日历价冒充航班明细。</p>']
+          '<p class="lead">机票逐航班、火车票逐车次。飞猪 / 同程 / 携程 / 去哪儿 / 美团 / 航司官网 六列并排，'
+          '没取到价的留 —，不用日历价冒充航班明细。</p>']
     if b1["flights"]:
         def _pc(txt, x):
             if txt in ("—", "") or not txt:
@@ -214,6 +214,9 @@ def render(model: dict) -> str:
                   '<br><b>去哪儿</b>同为列表「起」价，<b>详情页已确认「以下价格不含机建燃油」</b>'
                   '（JD5161 裸价 360 + 200 = 560，与飞猪/同程同价）；'
                   '采集来自触屏页 <code>m.flight.qunar.com</code>，有效期 180 分钟。'
+                  '<br><b>美团</b>只回 6 条「精选」（非全集），展示价按税前推定（到手 = 展示价 + 机建燃油）。'
+                  '<br><b>航司官网</b>为官网列表「起」价（九元 / 首都 / 春秋 / 祥鹏，一家一份采集，90 分钟有效），'
+                  '同班多家同售按航班号取低。'
                   '<br><b>%s</b>（估算，最终以下单结算页为准）。'
                   '<br>退改：来自<b>同程展开后的运价</b>（标了来源）；飞猪/携程不回该项，'
                   '没有的航班留 —。<b>行李额本版不比较</b>（用户 2026-12-10 决定），'
@@ -338,14 +341,15 @@ def render(model: dict) -> str:
         s5.append("<h3>需要注意</h3><ul>%s</ul>"
                   % "".join("<li>%s</li>" % esc(w) for w in model["warnings"]))
     if model["login_gate"]:
-        s5.append('<div class="callout warn">登录闸门：%s 需要你登录后才能续查（§8）。'
-                  '已查到的结果保留展示，登录后从断点续查，不重跑已完成平台。</div>'
+        s5.append('<div class="callout warn">需要登录 / 配置凭据：%s —— 登录类平台在 Edge 登录后从断点续查；'
+                  'Token 类平台（如美团）配置对应环境变量后需新开终端或重启 WorkBuddy 再重跑。'
+                  '已查到的结果保留展示，不重跑已完成平台。</div>'
                   % esc("、".join(p["label"] for p in model["login_gate"])))
     if model.get("pending"):
         s5.append('<div class="callout">待扩展采集：%s —— 这些平台脚本层被 432/校验拦，'
-                  '只有真 Edge（扩展）能查到。用扩展采一次、落到 '
-                  '<code>tools/.ticket_samples/extension/</code> 后自动参与比价；'
-                  '过期（默认 180 分钟）不掺进本轮结论。</div>'
+                  '只有真 Edge（扩展）能查到。携程 / 去哪儿应由技能默认先采；航司官网默认不采集，'
+                  '如经用户确认触发采集后，落到 <code>tools/.ticket_samples/extension/</code> '
+                  '即自动参与比价；过期（默认 180 分钟）不掺进本轮结论。</div>'
                   % esc("、".join("%s（%s）" % (p["label"], p["detail"][:50])
                                  for p in model["pending"])))
     if model.get("throttled"):
@@ -354,6 +358,7 @@ def render(model: dict) -> str:
                   '<code>references/sampling.md</code> 判断是风控变了还是入口没了。</div>'
                   % esc("、".join("%s（%s）" % (p["label"], p["detail"][:40])
                                  for p in model["throttled"])))
+    s5.append('<p class="note">%s</p>' % esc(capture.POLICY_NOTE))
     s5.append('<p class="note">%s。内置浏览器（WorkBuddy Browser）与 Playwright 自带 Chromium '
               '已被策略禁用：它们的指纹会被风控拦，采样结论对你不成立。</p>'
               % esc(bpolicy.describe()))

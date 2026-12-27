@@ -28,7 +28,14 @@ description: 出行票务比价（机票+火车票）。当用户说「查票」
 | 舱位 | 句中提取 | 经济舱 |
 | 机场 | 不指定 | 全城所有机场（广州 = 白云 T1/T2/T3；成渝多机场并列） |
 
-## 二、执行（一条命令跑完）
+## 二、执行（先采集，再一条命令跑完）
+
+**默认流程（每次查询按顺序做）**：
+
+1. **预采集 携程 / 去哪儿（默认动作，不用先问用户）**：检查 `tools/.ticket_samples/extension/` 是否有当前「出发-到达-日期」且未过期的 `ctrip`、`qunar` 采集（TTL 各 180 分钟）；缺哪个就先用 Edge 扩展采哪个（操作见第八节），两个都新鲜就直接跳过。
+2. **航司官网：默认不采集**。不要主动打开官网；只有用户明确要求、或确有必要（其他来源缺失、需要官网价补位）时才触发，且**采集前必须先向用户说明**（采哪几家、为什么、怎么采），得到确认后再采。
+3. **美团**：配置了 `MEITUAN_HT_TOKEN` 就默认参与（cli 自动查）；没配置则照常跑其他平台，并在回复中明确说明「未配置 MEITUAN_HT_TOKEN，本次未纳入美团」——报告也会写明原因。
+4. 跑命令：
 
 ```bash
 cd <技能所在目录>
@@ -72,15 +79,16 @@ python cli.py --from 广州 --to 成都 --date 2026-12-20
 | **飞猪 `flyai` CLI** | 机票全字段（含中转/深链），价格=券后裸价 | CLI | ✅ 体验模式免 Key | 默认开 |
 | **12306 直连** | 余票 + 官方票价 | HTTP | ✅ | 默认开 |
 | **同程** | 航班列表 ~36 条/天 + 全月低价日历 | Playwright + 系统 Edge | ✅ | 默认开 |
-| **携程** | 航班列表（起价+折扣+机型） | 扩展采集读盘 | ✅ 真 Edge 免登 | 默认开 |
-| **去哪儿** | 触屏 H5 列表（`minPrice`） | 扩展采集读盘 | ✅ | 默认开，只做目标日单点 |
-| **美团** | 6 条「精选」航班 + 展示价 + dpurl 短链 | 官方 Token 端点 | ❌ 需 `MEITUAN_HT_TOKEN` | 默认开，展示价按税前推定 |
-| **航司官网**（九元/首都/春秋/祥鹏） | 官网列表 + 票价（一家一个 tag） | 扩展采集读盘 | ✅ 指纹校验 | 默认开 |
+| **携程** | 航班列表（起价+折扣+机型） | 扩展采集（**默认自动采集**） | ✅ 真 Edge 免登 | 默认开 |
+| **去哪儿** | 触屏 H5 列表（`minPrice`） | 扩展采集（**默认自动采集**，目标日单点） | ✅ | 默认开 |
+| **美团** | 6 条「精选」航班 + 展示价 + dpurl 短链 | 官方 Token 端点 | ❌ 需 `MEITUAN_HT_TOKEN` | 默认开；有 Token 自动纳入，无 Token 跳过并说明原因 |
+| **航司官网**（九元/首都/春秋/祥鹏） | 官网列表 + 票价（一家一个 tag） | 扩展采集（**默认不采集，可触发**） | ✅ 指纹校验 | 按需：触发前先向用户说明 |
 
 **不可逆铁律**（按此判断，不要临场发挥）：
 
 | 情况 | 处理 |
 |---|---|
+| 携程 / 去哪儿 无有效采集 | 默认先用 Edge 扩展采当前航线+目标日一次再跑（不用先问用户）；采不到时标 `needs_capture`（其余平台照常），不阻断整体 |
 | 只要经济舱 | 公务/头等/商务报价在 `providers/base.py` 丢弃（`normalize.econ_only`）；`--cabin` 只接受 `economy` |
 | 某平台需登录 / 风控 | 仅停该平台，其余继续；报告标原因（`login_required` / `blocked`） |
 | 某平台解析失败 | 标 `parse_error`，落采样记录，其余继续 |
@@ -88,9 +96,9 @@ python cli.py --from 广州 --to 成都 --date 2026-12-20
 | 飞猪只回抽样 | 标「抽样非全集」，目标日补单日精确查；403 风控退避一次，仍拦只停飞猪 |
 | 飞猪联程价不可信 | 联程 `ticketPrice` 可能等于首段票价 → 用 `--transport-no` 或分开查两段，按分腿到手价之和给结论，并写明需自提行李、跨票无衔接保障 |
 | 去哪儿 `1999` | **风控/限流，不是没航班** → 标 `blocked`，绝不写「当天无票」 |
-| 美团网页入口 | 301/303 已无入口，**别再用浏览器试**，只走官方 Token；无 Token 记 `login_required` |
+| 美团网页入口 | 301/303 已无入口，**别再用浏览器试**，只走官方 Token；未配置 `MEITUAN_HT_TOKEN` 时跳过本平台，回复与报告须写明「未配置环境变量」原因 |
 | 美团价格脱敏 / 全篇脱敏 | 脱敏行剔除并计数，不猜数字；全篇脱敏 → `parse_error` + 留原文 |
-| 航司官网 500 / 需采集 | 记 `needs_capture`，**不是没航班**；按 `references/airline_site.md` 采一次；URL 直达优先 |
+| 航司官网 / 未采集 | **默认不采集**（报告注明「默认不采集，可触发」）；未采时记 `needs_capture`，**不是没航班**；只有用户要求或确有必要、且已先向用户说明后才触发采集；URL 直达优先 |
 | 官网遇人机验证 | **先等 5 秒**；没过立即停手转人工（告知在哪个标签页操作），禁止连试/自行解验证 |
 | 采集文件过期 | 超 TTL（默认 180 分钟，航司官网 90 分钟）不参与比价，标 `needs_capture`，不拿旧价当现价 |
 | 列表「起」价 / 诱饵价 | 同程展开全部供应商取最低；已售罄/无票政策（`seats_left`）不进比价，报告报「剔除 N 条」 |
@@ -137,9 +145,21 @@ python -m providers.airline_site --from 广州 --to 成都 --date 2026-12-20
 
 自查：`python -m core.browser_policy`（① 只有内置 → 拒绝 ② 内置+Edge → 选 Edge ③ 只有 Chrome → 拒绝）。
 
-## 八、扩展采集（携程 / 去哪儿 / 航司官网）
+## 八、扩展采集（携程 / 去哪儿 默认；航司官网按需）
 
-脚本抓不到扩展会话，流程拆两段：**Agent 用扩展打开列表页 → 落 capture JSON → `cli.py` 读盘比价**。
+脚本抓不到扩展会话，流程拆两段：**Agent 用 Edge 扩展打开列表页 → 落 capture JSON → `cli.py` 读盘比价**。
+
+| 平台 | 默认是否采集 | 规则 |
+|---|---|---|
+| 携程 / 去哪儿 | **自动采集** | 每次查询前若无未过期采集就先采，不用先问用户；采不到按 `needs_capture` 处理，其余平台照常 |
+| 航司官网（九元/首都/春秋/祥鹏） | **默认不采集** | 仅用户明确要求或确有必要时才触发；**触发前必须先向用户说明**（采哪几家、为什么、怎么采），确认后再采；报告固定注明「默认不采集，可触发」 |
+| 美团 | 不涉及扩展采集 | 有 `MEITUAN_HT_TOKEN` 自动纳入；没有则跳过并在回复与报告中说明原因 |
+
+**采集操作**
+
+- **携程**：用 Edge 扩展打开 `https://flights.ctrip.com/online/list/oneway-<from>-<to>?depdate=YYYY-MM-DD&cabin=y_s&adult=1`；列表在 iframe 内，用视口截图逐行读（航司+时刻+价格，航班号可空），落盘 `--provider ctrip --prices-are bare`。
+- **去哪儿**：用 Edge 扩展在移动视口打开 `https://m.flight.qunar.com/h5/flight/` → 填城市/日期 → 列表；读行时带上 `seats_left`（无票行会被剔除），落盘 `--provider qunar --prices-are bare`；只采目标日单点。
+- **航司官网（仅在已向用户说明并确认后）**：`python -m providers.airline_site --url --search ...` 出直达链接，逐家采，落盘 `--provider airline_site --airline <tag>`；遇验证按 5 秒规则。
 
 ```bash
 python tools/capture_write.py --provider qunar --from 广州 --to 成都 --date 2026-12-20 \
@@ -155,7 +175,7 @@ python tools/capture_write.py --provider qunar --from 广州 --to 成都 --date 
 - 字段必填 `carrier / dep / arr / price`，选填 `code / discount / aircraft / baggage / refund / seats_left`（详见 `tools/capture_write.py`）；
 - 为什么不用 DOM 抓：携程列表在 iframe 里、去哪儿吃签名/限流；视口截图 + 逐行读数是现阶段最可靠做法。
 
-去哪儿专属：采集页用触屏 H5（`config.json > browser.providers.qunar.mobile=true`）、城市用中文名、只采目标日单点（接口约 5 分钟/次限流）。完整步骤见 `references/qunar.md`。
+各平台完整步骤与坑：携程/去哪儿见 `references/platforms.md`、`references/qunar.md`；航司官网见 `references/airline_site.md`。
 
 ## 九、非目标
 

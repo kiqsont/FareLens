@@ -411,9 +411,9 @@ class MeituanProvider(BrowserProbeProvider):
         return ProviderResult(
             provider=self.name, label=self.label, kind=self.kind,
             status=LOGIN_REQUIRED,
-            status_detail="未配置 %s（网页入口 301/303 已废，美团只开放官方酒旅 Token）" % TOKEN_ENV,
-            warnings=["美团：去 %s 申请 Token；设好环境变量后**新开终端或重启 WorkBuddy** 才读得到"
-                      "（已启动的进程不会刷新环境变量）" % TOKEN_DOC],
+            status_detail="未配置 %s，本次未纳入美团（网页入口 301/303 已废，仅开放官方酒旅 Token）" % TOKEN_ENV,
+            warnings=["美团未参与本次比价：未配置环境变量 %s。去 %s 申请 Token，设为环境变量后"
+                      "**新开终端或重启 WorkBuddy** 再重跑（已启动的进程不会刷新环境变量）" % (TOKEN_ENV, TOKEN_DOC)],
             invocation=inv)
 
     # ---------- 官方 npm CLI（对照用，非默认） ----------

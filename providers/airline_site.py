@@ -5,7 +5,7 @@
 官网搜索接口挂在浏览器指纹后，脚本直连拿不到数据 → 读扩展采集的 capture
 （tools/.ticket_samples/extension/，一家一个 tag）；mode=browser 只留证。
 prices_are 由 capture 声明（bare 补机建燃油 / gross 已含税）。
-采集步骤与逐家要点见 references/airline_site.md。
+默认不采集（仅按需触发，触发前先向用户说明）。采集步骤见 references/airline_site.md。
 """
 
 from __future__ import annotations
@@ -267,12 +267,13 @@ class AirlineSiteProvider(BrowserProbeProvider):
         offers = _collapse_cross_site(offers, warns)
 
         if not offers:
-            detail = "已登记 %d 家官网，但都没有可用采集：%s" % (
-                len(tags), "；".join(missing)[:160] or "无")
+            detail = "默认不采集（可按需触发）；已登记 %d 家官网，均无可用采集：%s" % (
+                len(tags), "；".join(missing)[:140] or "无")
             return ProviderResult(
                 provider=self.name, label=self.label, kind=self.kind,
                 status=NEEDS_CAPTURE, status_detail=detail,
-                warnings=["采法：扩展打开官网 → 填城市/日期 → 查询 → 读行 → "
+                warnings=["航司官网默认不采集；如需官网比价可触发采集（触发前会先向用户说明）："
+                          "扩展打开官网 → 填城市/日期 → 查询 → 读行 → "
                           "`tools/capture_write.py --provider airline_site --airline <tag>` 落盘",
                           "逐家步骤见 references/airline_site.md；缺：%s"
                           % ("、".join(missing)[:120] or "无")],

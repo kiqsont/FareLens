@@ -17,8 +17,8 @@ from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from core import (browser_policy as bpolicy, config, history, normalize as nz,  # noqa: E402
-                  report_html, sampler, score, taxes)
+from core import (browser_policy as bpolicy, capture, config, history,  # noqa: E402
+                  normalize as nz, report_html, sampler, score, taxes)
 from core.fmt import md_table, money_str                   # noqa: E402
 from providers import registry                             # noqa: E402
 from providers.base import STATUS_LABEL, Query             # noqa: E402
@@ -501,14 +501,16 @@ def print_blocks(model: dict, cfg_global: dict | None = None) -> None:
              (p["detail"] or p["error"] or "")[:50]] for p in model["platforms"]]
     print(md_table(["平台", "状态", "条数", "耗时", "说明"], rows))
     if model["login_gate"]:
-        print("\n需要你登录的平台：" + "、".join(p["label"] for p in model["login_gate"]))
+        print("\n需要你登录 / 配置凭据的平台：" + "、".join(p["label"] for p in model["login_gate"])
+              + "（登录类在 Edge 登录；Token 类配置环境变量后新开终端/重启 WorkBuddy 再重跑）")
     if model.get("throttled"):
         print("\n被风控/入口失效（等一会儿或换网络再试，不用登录）："
               + "、".join("%s（%s）" % (p["label"], p["detail"][:40]) for p in model["throttled"]))
     if model.get("pending"):
-        print("\n待扩展采集（脚本拿不到、真 Edge 可以，需先采一次）："
+        print("\n待扩展采集（脚本拿不到，需真实 Edge 扩展采集）："
               + "、".join("%s（%s）" % (p["label"], p["detail"][:60]) for p in model["pending"]))
-    print("\n价格口径：%s" % taxes.describe(cfg_global))
+    print("\n" + capture.POLICY_NOTE)
+    print("价格口径：%s" % taxes.describe(cfg_global))
     print(bpolicy.describe(cfg_global))
     if model["warnings"]:
         print("\n注意：")

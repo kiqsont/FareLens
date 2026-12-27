@@ -68,9 +68,10 @@ class CtripProvider(BrowserProbeProvider):
             return ProviderResult(
                 provider=self.name, label=self.label, kind=self.kind,
                 status=NEEDS_CAPTURE,
-                status_detail="脚本层 432，需扩展采集；当前%s" % (got["reason"] or "无采集"),
-                warnings=["携程只能靠真 Edge 采（脚本 432）。用扩展打开列表页采集一次，"
-                          "落盘到 %s 后自动参与比价" % capture.dir_path()],
+                status_detail="携程默认自动采集；本次无有效采集（脚本层 432，需真 Edge 扩展），当前%s"
+                              % (got["reason"] or "无采集"),
+                warnings=["携程应默认自动采集：用 Edge 扩展打开列表页 → 读行 → "
+                          "capture_write.py --provider ctrip 落盘；本次未采到，其余平台照常"],
                 invocation=inv)
         if got["stale"]:
             return ProviderResult(
