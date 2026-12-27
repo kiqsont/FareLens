@@ -52,7 +52,7 @@ class QunarProvider(BrowserProbeProvider):
     name = "qunar"
     label = "去哪儿"
     kind = "flight"
-    requires_login = False          # 触屏列表免登录；挡路的是 Bella 签名与频率墙
+    requires_login = False          # 触屏列表需 Edge 登录态（不是免登录）；挡路的是 Bella 签名与频率墙
     enabled = True
 
     def _mode(self) -> str:

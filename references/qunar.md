@@ -13,7 +13,7 @@
 | `POST touch.qunar.com/flight/api/touchInnerList` | 不带 `Bella` → 200 但 `bstatus.code=1999` |
 | `flight.qunar.com/touch/api/domestic/wbdflightlist` | 200 但 `flights` 恒空（软拦截，别用） |
 
-- 真 Edge 打开时 `touch.qunar.com` 会 302 到登录页；**实际入口用 `m.flight.qunar.com/h5/flight/`**（免登录可开，填表后落到 `m.flight.qunar.com/ncs/page/flightlist?...`）
+- 真 Edge 打开时 `touch.qunar.com` 会 302 到登录页；**实际入口用 `m.flight.qunar.com/h5/flight/`**（需登录态：用已登录的 Edge 会话可开，填表后落到 `m.flight.qunar.com/ncs/page/flightlist?...`）
 - 城市参数用**中文名**；必须移动 UA / 窄视口（`config.json > browser.providers.qunar.mobile=true`）
 - `1999` 是**风控/限流码，不是「没航班」**（报错文案本身会骗人）→ 标 `blocked`
 - 接口约 **5 分钟/次（全局，与航线无关）** → 不做 2a 日历、不进前后三天窗口

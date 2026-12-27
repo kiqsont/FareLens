@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """携程 —— providers/ctrip.py（扩展采集模式）。
 
-脚本层（无头 Edge）吃 HTTP 432 whaleguard；真 Edge（扩展驱动）免登录可读列表。
+脚本层（无头 Edge）吃 HTTP 432 whaleguard；真 Edge（扩展驱动）复用已登录的 Edge 会话才读得到列表（不是免登录）。
 价格口径：列表价=裸价（¥340 + 机建50 + 燃油150 = ¥540，已对账）。
 mode=extension（默认）只读 capture，无/过期 → needs_capture；mode=browser 仅留证。
 详见 references/platforms.md。

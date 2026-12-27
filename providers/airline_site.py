@@ -35,7 +35,7 @@ AIRLINES: dict[str, dict] = {
         "name": "九元航空", "label": "九元", "iata": "AQ",
         "url": "https://www.9air.com/zh-CN/book/booking",
         "search_url": "",
-        "prices_are": "bare", "login": False,
+        "prices_are": "bare", "login": True,
         "verify": "✅ 12-20 实采 AQ1115 ¥479（无 URL 参数，只能 UI 填表+点日历）",
         "note": "PC 站忽略 URL 参数；book/booking 偶发卡 loading 遮罩，改从首页 /zh-CN/ 查询更稳",
     },
@@ -45,7 +45,7 @@ AIRLINES: dict[str, dict] = {
         "search_url": ("https://www.jdair.net/micro/main/flight/search?type=ONEWAY"
                        "&isInternational=false&ADT=1&depCode={}&arrCode={}"
                        "&depType=city&arrType=city&depDate={}"),
-        "prices_are": "bare", "login": False,
+        "prices_are": "bare", "login": True,
         "verify": "✅ 12-20 实采 4 班（JD5161 ¥342；HU7251 490+200=690 与 OTA 一致，裸价成立）",
         "note": "海航系准低成本；广州线常出最低价（JD5161 曾 ¥560，比九元低）",
     },
@@ -53,7 +53,7 @@ AIRLINES: dict[str, dict] = {
         "name": "春秋航空", "label": "春秋", "iata": "9C",
         "url": "https://www.ch.com/",
         "search_url": "https://flights.ch.com/{}-{}.html?FDate={}&SType=0&MType=0",
-        "prices_are": "gross", "login": False,
+        "prices_are": "gross", "login": True,
         "verify": "✅ 实采：广州-成都在售日期全空（12-20「已售完」），本航线无可售运价",
         "note": "结果页纯 URL 直达最省事；促销页脚注称展示价已含机建燃油，故记 gross",
     },
@@ -63,7 +63,7 @@ AIRLINES: dict[str, dict] = {
         "search_url": ("https://www.luckyair.net/micro/main/flight/search?type=ONEWAY"
                        "&isInternational=false&ADT=1&depCode={}&arrCode={}"
                        "&depType=city&arrType=city&depDate={}"),
-        "prices_are": "bare", "login": False,
+        "prices_are": "bare", "login": True,
         "verify": "✅ 12-20 实采：直飞 4 班（JD5161 ¥470 / HU7151 ¥560 / HU7251 ¥490 / HU7351 ¥730；另有 8L 联程 3 条未计）",
         "note": "与首都同一套前端、共享海航库存；同一航班可能在两家官网都有，取低即可（JD5161 首都 342 / 祥鹏 470）",
     },

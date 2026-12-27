@@ -1,7 +1,7 @@
 # 航司官网采样流程（九元 / 首都 / 春秋 / 祥鹏）
 
 > **默认不采集**：仅当用户明确要求或确有必要、且已先向用户说明后再触发采集（报告会注明「默认不采集，可触发」）。
-> 官网搜索接口挂在浏览器指纹后面，**只能用扩展驱动真 Edge 采**，采完落盘（`tools/.ticket_samples/extension/`）。
+> 官网搜索接口挂在浏览器指纹后面，且要用**已登录的 Edge 会话**（不是免登录），**只能用扩展驱动真 Edge 采**，采完落盘（`tools/.ticket_samples/extension/`）。
 > 采集结果由 `providers/airline_site.py` 读盘比价，一家一个 tag，互不覆盖。
 
 ## 一、开工前
@@ -84,4 +84,4 @@ python -m providers.airline_site --url --airline jd --from 广州 --to 成都 --
 | 别直连接口 | `/shop/api/*`、`searchFlight` 直连恒 500 | 只有真浏览器会话能过 |
 
 - `coverage` 按实际写：只读首屏就 `complete=false` 并在 `note` 说明
-- 官网免登录查价，卡的是浏览器指纹 → `requires_login=false`
+- 官网走**已登录的 Edge 会话**查价（不是免登录；会员价档更需航司账号），另卡浏览器指纹；`requires_login=false` 只表示工具不向你索要账号密码，登录由你自己在 Edge 完成
