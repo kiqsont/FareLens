@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 本地环境与密钥
+.env
+.env.*
+*.log
+*.err
+
+# 运行产物：历史 / 采样 / 报告 / 浏览器登录态（绝不进仓库）
+tools/.ticket_history/
+tools/.ticket_samples/
+tools/.ticket_reports/
+**/browser_profile/
+rows.json

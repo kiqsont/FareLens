@@ -1,0 +1,169 @@
+{
+  "workspace": null,
+  "defaults": {
+    "from_city": "广州",
+    "adults": 1,
+    "cabin": "economy",
+    "window": 3,
+    "lead_days": 7,
+    "calendar_days": 30
+  },
+  "paths": {
+    "history_dir": "tools/.ticket_history",
+    "samples_dir": "tools/.ticket_samples",
+    "reports_dir": "tools/.ticket_reports"
+  },
+  "providers": {
+    "fliggy": {
+      "enabled": true,
+      "timeout_s": 120
+    },
+    "rail12306": {
+      "enabled": true,
+      "timeout_s": 180,
+      "price_lookup_limit": 20,
+      "price_workers": 4,
+      "station_cache_days": 7
+    },
+    "qunar": {
+      "enabled": true,
+      "timeout_s": 90,
+      "mode": "extension",
+      "capture_ttl_min": 180,
+      "timeout_ms": 45000,
+      "note": "扩展采集（签名墙 Bella 挡脚本），只做目标日单点核价；口径=裸价，详见 references/qunar.md"
+    },
+    "ctrip": {
+      "enabled": true,
+      "timeout_s": 90,
+      "mode": "extension",
+      "capture_ttl_min": 180,
+      "timeout_ms": 45000
+    },
+    "meituan": {
+      "enabled": true,
+      "backend": "ht_ai",
+      "timeout_s": 180,
+      "package": "@meituan-travel/ht-ai@latest",
+      "token_env": "MEITUAN_HT_TOKEN",
+      "channel": "meituan-developer",
+      "prices_are": "bare_inferred",
+      "evaluate_only": false,
+      "note": "官方酒旅 Token 端点（需 MEITUAN_HT_TOKEN）；展示价按税前推定（bare_inferred），详见 references/meituan.md"
+    },
+    "airline_site": {
+      "enabled": true,
+      "mode": "extension",
+      "timeout_s": 90,
+      "capture_ttl_min": 90,
+      "airlines": [
+        "9air",
+        "jd",
+        "9c",
+        "8l"
+      ],
+      "note": "扩展采集，支持九元/首都/春秋/祥鹏四家官网，一家一个 capture tag；口径见 references/airline_site.md",
+      "prices_are": {
+        "9air": "bare",
+        "jd": "bare",
+        "8l": "bare",
+        "9c": "gross"
+      }
+    },
+    "tongcheng": {
+      "enabled": true,
+      "timeout_s": 120,
+      "headless": true,
+      "settle_ms": 6000,
+      "mobile": false,
+      "samples": 1,
+      "expand_top": 40,
+      "expand_wait_ms": 3800
+    }
+  },
+  "degrade": {
+    "max_consecutive_failures": 3
+  },
+  "pricing": {
+    "cross_source_warn_pct": 5,
+    "alert": {
+      "drop_min": 30,
+      "rise_min": 50,
+      "note": "2b 对比上次的去抖阈值：降 ≥ drop_min 才报降，涨 ≥ rise_min 才报涨，否则判持平。"
+    },
+    "taxes": {
+      "effective": "2026-12-05",
+      "airport_fee": 50,
+      "fuel_bands": [
+        {
+          "max_km": 800,
+          "fee": 80
+        },
+        {
+          "max_km": 20000,
+          "fee": 150
+        }
+      ],
+      "per_segment": true,
+      "note": "唯一税费数值源：机建 50/段；燃油每航段 ≤800km 80、>800km 150（2026-12-05 起）；中转/经停逐段累加。调价改这里并同步 references/pricing.md。"
+    }
+  },
+  "score": {
+    "airport_overhead_min": 120,
+    "station_overhead_min": 40,
+    "city_transfer_min": 0,
+    "time_value_per_min": 1.0
+  },
+  "sampling": {
+    "keep_days": 30,
+    "raw_max_kb": 200
+  },
+  "fliggy": {
+    "exe": "",
+    "calendar_chunk_days": 10,
+    "window_single_day": true,
+    "window_workers": 1,
+    "min_interval_s": 1.5
+  },
+  "browser": {
+    "providers": {
+      "tongcheng": {
+        "headless": true,
+        "settle_ms": 6000,
+        "timeout_ms": 45000,
+        "samples": 1,
+        "expand_top": 40,
+        "expand_wait_ms": 3800
+      },
+      "ctrip": {
+        "headless": true,
+        "timeout_ms": 45000
+      },
+      "qunar": {
+        "headless": true,
+        "timeout_ms": 45000,
+        "mobile": true,
+        "settle_ms": 6000
+      },
+      "meituan": {
+        "headless": true,
+        "timeout_ms": 45000
+      },
+      "airline_site": {
+        "headless": true,
+        "timeout_ms": 45000
+      }
+    },
+    "note": "只允许系统 Edge（channel=msedge）；禁用内置浏览器与自带 Chromium；登录态在 tools/.ticket_samples/browser_profile/<平台>/。",
+    "backend": "edge",
+    "channel": "msedge",
+    "allow_bundled_chromium": false,
+    "forbid_builtin_browser": true,
+    "force_ua": false
+  },
+  "capture": {
+    "ttl_min": 180,
+    "dir": "tools/.ticket_samples/extension",
+    "note": "扩展采集落盘目录；过期不参与比价。"
+  }
+}
